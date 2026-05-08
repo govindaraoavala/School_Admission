@@ -1,9 +1,7 @@
 package com.admitease.dto;
 
-import com.admitease.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -27,6 +25,7 @@ public class RegisterRequest {
 
     private UUID schoolId;
 
-    @NotNull(message = "Role is required")
-    private Role role;
+    private String schoolName;
+
+    private String city;
 }

@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -32,6 +33,9 @@ public class School {
 
     @Column(columnDefinition = "TEXT")
     private String feeStructure;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal applicationFee;
 
     @Column(columnDefinition = "TEXT")
     private String facilities;

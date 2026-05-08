@@ -41,8 +41,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/forms/*/step/*").permitAll()
                 .requestMatchers("/api/v1/forms/*/submit").permitAll()
                 .requestMatchers("/api/v1/forms/*/documents").permitAll()
-                .requestMatchers("/api/v1/payments/create-order").permitAll()
-                .requestMatchers("/api/v1/payments/verify").permitAll()
                 .requestMatchers("/webhook/**").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
                 .anyRequest().authenticated()

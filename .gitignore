@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Environment secrets — never commit these ###
+.env
+.env.local
+.env.production
+
+backend.log
+test-api.sh
+logs/
+tests/

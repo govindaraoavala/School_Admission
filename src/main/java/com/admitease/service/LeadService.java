@@ -69,6 +69,26 @@ public class LeadService {
         return savedLeads.size();
     }
 
+    public LeadResponse createLead(UUID schoolId, com.admitease.dto.LeadRequest request) {
+        School school = schoolRepository.findById(schoolId)
+                .orElseThrow(() -> new ResourceNotFoundException("School", "id", schoolId));
+
+        Lead lead = Lead.builder()
+                .school(school)
+                .parentName(request.getParentName())
+                .phone(request.getPhone())
+                .childName(request.getChildName())
+                .childAge(request.getChildAge())
+                .area(request.getArea())
+                .pincode(request.getPincode())
+                .source(LeadSource.WALK_IN)
+                .status(LeadStatus.NEW)
+                .build();
+
+        lead = leadRepository.save(lead);
+        return mapToResponse(lead);
+    }
+
     public List<LeadResponse> getLeads(UUID schoolId, LeadStatus status) {
         List<Lead> leads;
         if (status != null) {
@@ -80,33 +100,33 @@ public class LeadService {
         return leads.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
-    public LeadResponse getLead(UUID id) {
-        Lead lead = leadRepository.findById(id)
+    public LeadResponse getLead(UUID id, UUID schoolId) {
+        Lead lead = leadRepository.findByIdAndSchoolId(id, schoolId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lead", "id", id));
         return mapToResponse(lead);
     }
 
-    public LeadResponse updateLeadStatus(UUID id, LeadStatus status) {
-        Lead lead = leadRepository.findById(id)
+    public LeadResponse updateLeadStatus(UUID id, UUID schoolId, LeadStatus status) {
+        Lead lead = leadRepository.findByIdAndSchoolId(id, schoolId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lead", "id", id));
-                
+
         lead.setStatus(status);
         lead.setLastContacted(LocalDateTime.now());
         lead = leadRepository.save(lead);
-        
+
         return mapToResponse(lead);
     }
 
-    public LeadResponse assignLead(UUID leadId, UUID userId) {
-        Lead lead = leadRepository.findById(leadId)
+    public LeadResponse assignLead(UUID leadId, UUID schoolId, UUID userId) {
+        Lead lead = leadRepository.findByIdAndSchoolId(leadId, schoolId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lead", "id", leadId));
-                
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
-                
+
         lead.setAssignedTo(user);
         lead = leadRepository.save(lead);
-        
+
         return mapToResponse(lead);
     }
 

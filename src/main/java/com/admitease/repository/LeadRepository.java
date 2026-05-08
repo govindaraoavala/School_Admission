@@ -16,6 +16,7 @@ public interface LeadRepository extends JpaRepository<Lead, UUID> {
     List<Lead> findBySchoolIdAndStatus(UUID schoolId, LeadStatus status);
     List<Lead> findByStatusInAndLastContactedBefore(List<LeadStatus> statuses, LocalDateTime date);
     Optional<Lead> findByPhone(String phone);
+    Optional<Lead> findByIdAndSchoolId(UUID id, UUID schoolId);
     int countBySchoolId(UUID schoolId);
     int countBySchoolIdAndStatus(UUID schoolId, LeadStatus status);
 }

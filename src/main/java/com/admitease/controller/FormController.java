@@ -4,9 +4,11 @@ import com.admitease.dto.FormRequest;
 import com.admitease.model.AdmissionForm;
 import com.admitease.service.FormService;
 import com.admitease.util.ApiResponse;
+import com.admitease.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -53,8 +55,12 @@ public class FormController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<AdmissionForm>>> getForms(@RequestParam("schoolId") UUID schoolId) {
-        List<AdmissionForm> forms = formService.getForms(schoolId);
+    public ResponseEntity<ApiResponse<List<AdmissionForm>>> getForms(
+            @RequestParam("schoolId") UUID schoolId,
+            Authentication auth) {
+
+        UUID validatedSchoolId = SecurityUtils.resolveSchoolId(auth, schoolId);
+        List<AdmissionForm> forms = formService.getForms(validatedSchoolId);
         return ResponseEntity.ok(ApiResponse.success(forms, "Forms fetched successfully"));
     }
 

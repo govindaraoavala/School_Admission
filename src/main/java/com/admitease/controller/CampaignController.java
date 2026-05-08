@@ -4,9 +4,11 @@ import com.admitease.dto.CampaignRequest;
 import com.admitease.dto.CampaignResponse;
 import com.admitease.service.CampaignService;
 import com.admitease.util.ApiResponse;
+import com.admitease.util.SecurityUtils;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,9 +24,11 @@ public class CampaignController {
     @PostMapping
     public ResponseEntity<ApiResponse<CampaignResponse>> createCampaign(
             @RequestParam("schoolId") UUID schoolId,
-            @Valid @RequestBody CampaignRequest request) {
-            
-        CampaignResponse result = campaignService.createCampaign(schoolId, request);
+            @Valid @RequestBody CampaignRequest request,
+            Authentication auth) {
+
+        UUID validatedSchoolId = SecurityUtils.resolveSchoolId(auth, schoolId);
+        CampaignResponse result = campaignService.createCampaign(validatedSchoolId, request);
         return ResponseEntity.ok(ApiResponse.success(result, "Campaign created successfully"));
     }
 
@@ -35,8 +39,12 @@ public class CampaignController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<CampaignResponse>>> getCampaigns(@RequestParam("schoolId") UUID schoolId) {
-        List<CampaignResponse> result = campaignService.getCampaigns(schoolId);
+    public ResponseEntity<ApiResponse<List<CampaignResponse>>> getCampaigns(
+            @RequestParam("schoolId") UUID schoolId,
+            Authentication auth) {
+
+        UUID validatedSchoolId = SecurityUtils.resolveSchoolId(auth, schoolId);
+        List<CampaignResponse> result = campaignService.getCampaigns(validatedSchoolId);
         return ResponseEntity.ok(ApiResponse.success(result, "Campaigns fetched successfully"));
     }
 

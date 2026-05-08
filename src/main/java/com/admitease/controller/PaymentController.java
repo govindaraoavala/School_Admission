@@ -1,13 +1,15 @@
 package com.admitease.controller;
 
+import com.admitease.dto.PaymentsDataResponse;
 import com.admitease.model.Payment;
 import com.admitease.service.PaymentService;
 import com.admitease.util.ApiResponse;
+import com.admitease.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,9 +24,8 @@ public class PaymentController {
     @PostMapping("/create-order")
     public ResponseEntity<ApiResponse<Map<String, Object>>> createOrder(
             @RequestParam("formId") UUID formId,
-            @RequestParam("amount") BigDecimal amount) {
-            
-        Map<String, Object> orderDetails = paymentService.createOrder(formId, amount);
+            Authentication auth) {
+        Map<String, Object> orderDetails = paymentService.createOrder(formId);
         return ResponseEntity.ok(ApiResponse.success(orderDetails, "Order created successfully"));
     }
 
@@ -39,8 +40,16 @@ public class PaymentController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Payment>>> getPayments(@RequestParam("schoolId") UUID schoolId) {
-        List<Payment> payments = paymentService.getPayments(schoolId);
-        return ResponseEntity.ok(ApiResponse.success(payments, "Payments fetched successfully"));
+    public ResponseEntity<ApiResponse<PaymentsDataResponse>> getPayments(
+            @RequestParam("schoolId") UUID schoolId,
+            @RequestParam(value = "method", required = false) String method,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "dateFrom", required = false) String dateFrom,
+            @RequestParam(value = "dateTo", required = false) String dateTo,
+            Authentication auth) {
+
+        UUID validatedSchoolId = SecurityUtils.resolveSchoolId(auth, schoolId);
+        PaymentsDataResponse paymentsData = paymentService.getPaymentsData(validatedSchoolId, method, status, dateFrom, dateTo);
+        return ResponseEntity.ok(ApiResponse.success(paymentsData, "Payments fetched successfully"));
     }
 }

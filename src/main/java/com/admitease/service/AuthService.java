@@ -3,6 +3,7 @@ package com.admitease.service;
 import com.admitease.dto.AuthResponse;
 import com.admitease.dto.LoginRequest;
 import com.admitease.dto.RegisterRequest;
+import com.admitease.enums.Role;
 import com.admitease.model.School;
 import com.admitease.model.User;
 import com.admitease.repository.SchoolRepository;
@@ -47,9 +48,18 @@ public class AuthService {
         }
         
         School school = null;
+        boolean isNewSchool = false;
+        
         if (request.getSchoolId() != null) {
             school = schoolRepository.findById(request.getSchoolId())
                     .orElseThrow(() -> new RuntimeException("School not found"));
+        } else if (request.getSchoolName() != null && !request.getSchoolName().trim().isEmpty()) {
+            school = School.builder()
+                    .name(request.getSchoolName())
+                    .city(request.getCity())
+                    .build();
+            school = schoolRepository.save(school);
+            isNewSchool = true;
         }
 
         User user = User.builder()
@@ -58,7 +68,7 @@ public class AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .phone(request.getPhone())
                 .school(school)
-                .role(request.getRole())
+                .role(isNewSchool ? Role.SCHOOL_ADMIN : Role.COUNSELOR)
                 .isActive(true)
                 .build();
                 
